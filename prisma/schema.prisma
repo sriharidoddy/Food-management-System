@@ -1,0 +1,155 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  STUDENT
+  MESS_STAFF
+  ADMIN
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  SNACKS
+  DINNER
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  role          Role
+  student       Student?
+  messStaff     MessStaff?
+  notifications Notification[]
+  createdAt     DateTime       @default(now())
+}
+
+model Student {
+  id        String           @id @default(cuid())
+  userId    String           @unique
+  user      User             @relation(fields: [userId], references: [id])
+  studentId String           @unique
+  blockId   String
+  block     Block            @relation(fields: [blockId], references: [id])
+  points    Int              @default(0)
+  attendance MealAttendance[]
+}
+
+model MessStaff {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
+}
+
+model Hostel {
+  id     String  @id @default(cuid())
+  name   String
+  blocks Block[]
+}
+
+model Block {
+  id        String    @id @default(cuid())
+  name      String
+  hostelId  String
+  hostel    Hostel    @relation(fields: [hostelId], references: [id])
+  students  Student[]
+}
+
+model Menu {
+  id                  String   @id @default(cuid())
+  date                DateTime
+  mealType            MealType
+  items               String
+  servingStart        String
+  servingEnd          String
+  specialInstructions String?
+}
+
+model MealAttendance {
+  id         String   @id @default(cuid())
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id])
+  mealType   MealType
+  date       DateTime
+  willAttend Boolean
+  timestamp  DateTime @default(now())
+
+  @@unique([studentId, mealType, date])
+}
+
+model FoodPreparation {
+  id               String   @id @default(cuid())
+  date             DateTime
+  mealType         MealType
+  expectedStudents Int
+  preparedKg       Float
+  servedKg         Float
+  leftoverKg       Float
+  wastedKg         Float
+}
+
+model FoodWasteReport {
+  id          String   @id @default(cuid())
+  date        DateTime
+  mealType    MealType
+  quantityKg  Float
+  reason      String
+  description String?
+  photoUrl    String?
+  createdBy   String
+}
+
+model FoodFeedback {
+  id          String   @id @default(cuid())
+  studentId   String
+  date        DateTime
+  mealType    MealType
+  quality     Int
+  taste       Int
+  quantity    Int
+  cleanliness Int
+  comment     String?
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  title     String
+  message   String
+  category  String
+  priority  String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Reward {
+  id        String   @id @default(cuid())
+  studentId String
+  points    Int
+  reason    String
+  createdAt DateTime @default(now())
+}
+
+model FoodRescue {
+  id             String   @id @default(cuid())
+  mealType       MealType
+  date           DateTime
+  servings       Int
+  availableUntil DateTime
+  destination    String
+  status         String   @default("ACTIVE")
+}
+
+model Setting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}

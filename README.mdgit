@@ -1,0 +1,1 @@
+"# Food-management-System"  initgit add README.mdgit commit -m "first commit"git branch -M maingit remote add origin https://github.com/sriharidoddy/Food-management-System.gitgit push -u origin main
