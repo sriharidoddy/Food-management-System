@@ -1,4 +1,5 @@
 import { MealType, PrismaClient, Role } from '@prisma/client';
+import { hashSync } from 'bcryptjs';
 
 const db = new PrismaClient();
 const today = new Date();
@@ -9,6 +10,7 @@ async function main() {
   await db.foodWasteReport.deleteMany();
   await db.foodPreparation.deleteMany();
   await db.mealAttendance.deleteMany();
+  await db.setting.deleteMany();
   await db.menu.deleteMany();
   await db.notification.deleteMany();
   await db.reward.deleteMany();
@@ -28,10 +30,10 @@ async function main() {
   }
 
   await db.user.create({
-    data: { name: 'Hostel Admin', email: 'admin@foodsave.local', role: Role.ADMIN },
+    data: { name: 'Hostel Admin', email: 'admin@foodsave.local', role: Role.ADMIN, passwordHash: hashSync('Admin@123', 12) },
   });
   const staff = await db.user.create({
-    data: { name: 'Mess Staff', email: 'staff@foodsave.local', role: Role.MESS_STAFF },
+    data: { name: 'Mess Staff', email: 'staff@foodsave.local', role: Role.MESS_STAFF, passwordHash: hashSync('Staff@123', 12) },
   });
   await db.messStaff.create({ data: { userId: staff.id } });
 
@@ -41,6 +43,7 @@ async function main() {
         name: `Student ${i}`,
         email: `student${i}@foodsave.local`,
         role: Role.STUDENT,
+        passwordHash: hashSync(`Student@${i}`, 12),
       },
     });
     await db.student.create({
